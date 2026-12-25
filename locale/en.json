@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Content prefix",
+    "description": "Maintain reusable content prefixes globally and for the current project, select them for the session, and prepend them automatically to outgoing messages. History supports direct-text and collapsed-label display."
+  }
+}

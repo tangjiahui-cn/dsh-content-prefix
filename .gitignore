@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# pnpm local store (pnpm v11 default)
+.pnpm-store/
+
+# 临时演示文件与图片（见 AGENTS.md「临时文件」）
+.tmp/
+
+.agents/skills/openspec-*/
+.agents/skills/.openspec-target
+.claude/skills/openspec-*/
+.claude/skills/.openspec-target
