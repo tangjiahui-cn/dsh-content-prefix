@@ -19,11 +19,11 @@
 
 ### UI 选择页
 
-<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/dialog.png" alt="UI 选择页：对话前缀选择浮层" height="300" style="max-height: 300px; width: auto;">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/dialog-v1.png" alt="UI 选择页：对话前缀选择浮层" height="300" style="max-height: 300px; width: auto;">
 
 ### 设置页
 
-<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/settings.png" alt="设置页：对话前缀设置" height="300" style="max-height: 300px; width: auto;">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/settings-v1.png" alt="设置页：对话前缀设置" height="300" style="max-height: 300px; width: auto;">
 
 ## 使用
 
