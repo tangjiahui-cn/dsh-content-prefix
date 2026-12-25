@@ -1,6 +1,6 @@
 {
   "name": "dsh-content-prefix",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "对话前缀：按全局和当前项目配置可复用文本，发送消息时自动拼到开头。",
   "type": "module",
   "exports": {
