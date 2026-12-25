@@ -72,6 +72,13 @@ openspec validate --all --strict   # 改动规格/归档文档后
 - 修改 Host 模块（`index.js`、`lib/*.js`）或 `package.json` 后，正在运行的本地 DSH Host 可能仍持有旧模块。当前本机 desktop profile 把 `node_modules/dsh-content-prefix` 链接到本仓库；需要重载插件（禁用再启用）或重启 DSH，再确认真实行为。Client 改动刷新窗口后生效。
 - 临时文件放 `.tmp/`（已 gitignore），不要把缓存、日志或构建产物留在仓库。
 
+## NPM 发布
+
+1. 更新 `package.json` 的 `version`（默认升 patch，遵循 SemVer）。
+2. 提交代码，提交信息为 `ci: 更新 version {version}`，将 `{version}` 替换为实际版本号。
+3. 执行 `npm publish`。
+4. 发布成功后提示用户。
+
 ## 代码风格
 
 - 2 空格缩进、单引号、无分号；纯 JS，沿用现有 `h(...)` 组件写法和已有命名。
