@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./icon.svg" alt="" width="64" height="64">
+  <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/icon-v1.svg" alt="" width="64" height="64">
   <h1>对话前缀</h1>
   <p><code>dsh-content-prefix</code> · DeepSeek Harness（DSH）插件</p>
 </div>
@@ -122,10 +122,8 @@ lib/host.js              Host 数据模型、storage schema、pre-step waterfall
 lib/api.js               同源 JSON 状态与操作路由
 cordis.patch.yml         content-prefix 插件行
 locale/                  zh / en 元数据
-icon.svg                 插件图标
 tests/                   core、Host、Client contract、UI 测试
 openspec/                主规格与已归档变更
-assets/                  截图与设计参考图
 AGENTS.md                给编码 agent 的仓库约定
 ```
 

@@ -25,7 +25,6 @@
 | `tests/ui.test.mjs` | `react-test-renderer` UI 测试、部分 CSS/source 断言 |
 | `openspec/specs/content-prefix/spec.md` | 主规格 |
 | `openspec/changes/archive/` | 已归档变更（历史参考，不是活跃规格） |
-| `assets/` | README 截图与设计参考图；不进入发布包 |
 | `locale/` | 中文 / 英文插件元数据 |
 
 ## 环境与命令
