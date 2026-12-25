@@ -74,10 +74,7 @@ openspec validate --all --strict   # 改动规格/归档文档后
 
 ## NPM 发布
 
-1. 更新 `package.json` 的 `version`（默认升 patch，遵循 SemVer）。
-2. 提交代码，提交信息为 `ci: 更新 version {version}`，将 `{version}` 替换为实际版本号。
-3. 执行 `npm publish`。
-4. 发布成功后提示用户。
+见 [docs/npm-publish.md](./docs/npm-publish.md)。
 
 ## 代码风格
 
