@@ -16,7 +16,7 @@ const CLOSE = '</dsh-content-prefix-v1>'
 function createRemote() {
   const state = {
     presets: [
-      { id: 'g1', label: '全局一', value: '全局内容一', scope: 'global', workspaceId: null, enabled: true, order: 0, editorHeight: 76 },
+      { id: 'g1', label: '全局一', value: '全局内容一', scope: 'global', workspaceId: null, enabled: true, defaultSelected: true, order: 0, editorHeight: 76 },
       { id: 'g2', label: '全局二', value: '全局内容二', scope: 'global', workspaceId: null, enabled: true, order: 1, editorHeight: 76 },
       { id: 'p1', label: '项目一', value: '项目内容一', scope: 'project', workspaceId: 'w1', enabled: true, order: 0, editorHeight: 76 },
       { id: 'p2', label: '别项目', value: '别项目内容', scope: 'project', workspaceId: 'w2', enabled: true, order: 0, editorHeight: 76 },
@@ -69,6 +69,7 @@ function createRemote() {
           scope,
           workspaceId,
           enabled: true,
+          defaultSelected: body.defaultSelected === true,
           order: scoped.reduce((highest, item) => Math.max(highest, item.order), -1) + 1,
           editorHeight: body.editorHeight ?? 76,
         })
@@ -231,6 +232,16 @@ test('使用页：搜索框高度固定为 31px', () => {
 test('使用页：入口 tooltip 使用 DSH 风格的深色浮层', () => {
   assert.match(clientSource, /\.dcp-left-button::after \{[^}]*content: attr\(data-dcp-tip\);[^}]*bottom: calc\(100% \+ 8px\);[^}]*background: var\(--dsw-alias-tooltip-bg, #2b303b\);[^}]*color: var\(--dsw-alias-tooltip-label, #fff\);[^}]*font-size: 13px; font-weight: 400; line-height: 20px;/)
   assert.match(clientSource, /\.dcp-left-button:hover::after, \.dcp-left-button:focus-visible::after \{ opacity: 1; visibility: visible;/)
+})
+
+test('设置页：默认勾选提示使用深色浮层且悬停立即显示', () => {
+  assert.match(clientSource, /\.dcp-default-toggle::before \{[^}]*content: "";[^}]*border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var\(--dsw-alias-tooltip-bg, #2b303b\);/)
+  assert.match(clientSource, /\.dcp-default-toggle:hover::before, \.dcp-default-toggle:has\(\.dcp-default-checkbox:focus-visible\)::before \{[^}]*opacity: 1; visibility: visible;/)
+  assert.match(clientSource, /\.dcp-default-toggle::after \{[^}]*content: attr\(data-dcp-tip\);[^}]*background: var\(--dsw-alias-tooltip-bg, #2b303b\);[^}]*color: var\(--dsw-alias-tooltip-label, #fff\);/)
+  assert.match(clientSource, /\.dcp-default-toggle::after \{[^}]*opacity: 0; visibility: hidden;/)
+  assert.match(clientSource, /\.dcp-default-toggle:hover::after, \.dcp-default-toggle:has\(\.dcp-default-checkbox:focus-visible\)::after \{[^}]*transition: opacity \.08s ease, visibility 0s;/)
+  assert.doesNotMatch(clientSource, /\.dcp-default-toggle:focus-within/)
+  assert.doesNotMatch(clientSource, /\.dcp-default-toggle:hover::after[^{]*\{[^}]*\.45s/)
 })
 
 test('使用页：没有唯一项目时隐藏项目入口，关闭后重置筛选', async () => {
@@ -713,7 +724,7 @@ test('历史节点：展开正文使用更小、更淡且没有独立背景的�
   assert.match(clientSource, /\.dcp-prefix-body \{[^}]*background: transparent;/)
 })
 
-test('设置页：上下文决定项目入口，标题、说明和预置列表正确渲染', async () => {
+test('设置页：顶部标签、预置列表与显示交互分区正确渲染', async () => {
   const remote = createRemote()
   const h = await boot(remote)
   const token = {}
@@ -725,10 +736,33 @@ test('设置页：上下文决定项目入口，标题、说明和预置列表�
   const root = renderer.root
   const allText = textOf(renderer.toJSON())
   assert.ok(allText.includes('对话前缀'))
-  assert.ok(allText.includes('管理全局与当前项目的对话前缀，勾选后，发送消息时会自动把选中的内容拼到消息开头。'))
+  assert.ok(allText.includes('显示与交互'))
+  assert.ok(allText.includes('管理全局与当前项目的对话前缀；预置左侧勾选表示新对话默认选中。发送消息时会自动把选中的内容拼到消息开头。'))
+  assert.equal(root.findByProps({ className: 'dcp-settings-head' }).findByType('h2').props.children, '对话前缀')
+  assert.match(clientSource, /\.dcp-settings-head-text \{[^}]*gap: 12px;/)
+  assert.match(clientSource, /\.dcp-settings \{[^}]*padding: 10px clamp\(4px, 1\.5vw, 12px\) 16px;/)
+  assert.match(clientSource, /\.dcp-settings-inner \{[^}]*max-width: 760px;/)
+  const tabs = root.findByProps({ className: 'dcp-settings-tabs' })
+  assert.equal(tabs.props.role, 'tablist')
+  assert.equal(tabs.props['aria-label'], '对话前缀设置')
+  assert.equal(tabs.props['data-tab'], 'prefixes')
+  assert.equal(buttonByText(root, '对话前缀').props.role, 'tab')
+  assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], true)
+  assert.equal(buttonByText(root, '显示与交互').props.role, 'tab')
+  assert.equal(buttonByText(root, '显示与交互').props['aria-selected'], false)
+  assert.equal(root.findAllByProps({ className: 'dcp-mode-card' }).length, 0)
   assert.ok(allText.includes('当前项目：Project A'))
   assert.equal(root.findAll(node => node.props && node.props['data-preset-id']).length, 3)
-  assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-plus-box').length, 3)
+  const defaultCheckboxes = root.findAll(node => node.props && node.props['aria-label'] === '新对话默认选中')
+  assert.equal(defaultCheckboxes.length, 3)
+  assert.ok(defaultCheckboxes.every(node => node.type === 'input'
+    && node.props.type === 'checkbox'
+    && node.props.title === undefined))
+  const defaultTooltips = root.findAll(node => node.props && node.props['data-dcp-tip'] === '新对话默认选中')
+  assert.equal(defaultTooltips.length, 3)
+  assert.ok(defaultTooltips.every(node => node.props.className === 'dcp-default-toggle'))
+  assert.equal(defaultCheckboxes[0].props.checked, true)
+  assert.equal(defaultCheckboxes[1].props.checked, false)
   assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-drag').length, 3)
   assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-row-actions').length, 3)
   assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-actions-sep').length, 3)
@@ -736,7 +770,22 @@ test('设置页：上下文决定项目入口，标题、说明和预置列表�
   assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-section-head').length, 1)
   assert.equal(root.findAll(node => node.props && node.props.className === 'dcp-count-pill').length, 1)
   assert.ok(textOf(root.findByProps({ className: 'dcp-count-pill' }).props.children).includes('3 条'))
-  assert.ok(allText.includes('拖拽左侧手柄排序'))
+  assert.ok(allText.includes('改动会自动保存并立即生效，无需重启。'))
+  assert.ok(allText.includes('觉得好用？点开下面的链接，在仓库右上角点 Star 支持一下：'))
+  assert.ok(allText.includes('点个 star'))
+  const starLink = root.findByType('a')
+  assert.equal(starLink.props.href, 'https://github.com/tangjiahui-cn/dsh-content-prefix')
+  assert.equal(starLink.props.target, '_blank')
+  assert.equal(starLink.props.rel, 'noopener noreferrer')
+  assert.ok(textOf(starLink.props.children).includes('★'))
+  assert.ok(textOf(starLink.props.children).includes('点个 star'))
+  await act(async () => { buttonByText(root, '显示与交互').props.onClick() })
+  assert.equal(buttonByText(root, '显示与交互').props['aria-selected'], true)
+  assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], false)
+  assert.equal(root.findByProps({ className: 'dcp-settings-tabs' }).props['data-tab'], 'appearance')
+  assert.equal(root.findAll(node => node.props && node.props['data-preset-id']).length, 0)
+  assert.ok(textOf(renderer.toJSON()).includes('改动会自动保存并立即生效，无需重启。'))
+  assert.ok(textOf(renderer.toJSON()).includes('点个 star'))
   const modeCards = root.findAllByProps({ className: 'dcp-mode-card' })
   assert.equal(modeCards.length, 2)
   const modeCard = modeCards.find(card => textOf(card.props.children).includes('显示风格'))
@@ -782,6 +831,64 @@ test('设置页：上下文决定项目入口，标题、说明和预置列表�
     await new Promise(resolve => setTimeout(resolve, 0))
   })
   assert.equal(remote.state.popoverWidth, 460)
+  await act(async () => { buttonByText(root, '对话前缀').props.onClick() })
+  assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], true)
+  assert.equal(root.findAll(node => node.props && node.props['data-preset-id']).length, 3)
+  assert.equal(root.findAllByProps({ className: 'dcp-mode-card' }).length, 0)
+  await act(async () => { renderer.unmount() })
+})
+
+test('设置页：标签页支持方向键切换', async () => {
+  const remote = createRemote()
+  const h = await boot(remote)
+  const token = {}
+  h.settingsInject.contexts.register(token, { sessionId: 's1', workspaceId: 'w1', title: 'Project A' })
+  let renderer
+  await act(async () => {
+    renderer = TestRenderer.create(React.createElement(h.settings, h.settingsInject))
+  })
+  const root = renderer.root
+  await act(async () => {
+    buttonByText(root, '对话前缀').props.onKeyDown({ key: 'ArrowRight', preventDefault() {} })
+  })
+  assert.equal(buttonByText(root, '显示与交互').props['aria-selected'], true)
+  assert.equal(root.findByProps({ className: 'dcp-settings-tabs' }).props['data-tab'], 'appearance')
+  await act(async () => {
+    buttonByText(root, '显示与交互').props.onKeyDown({ key: 'ArrowLeft', preventDefault() {} })
+  })
+  assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], true)
+  await act(async () => { renderer.unmount() })
+})
+
+test('设置页：左侧 checkbox 只提交新对话默认勾选，不改变当前会话选择', async () => {
+  const remote = createRemote()
+  const h = await boot(remote)
+  const token = {}
+  h.settingsInject.contexts.register(token, { sessionId: 's1', workspaceId: 'w1', title: 'Project A' })
+  let renderer
+  await act(async () => {
+    renderer = TestRenderer.create(React.createElement(h.settings, h.settingsInject))
+  })
+  const root = renderer.root
+  const row = () => root.findAll(node => node.props && node.props['data-preset-id'] === 'g2')[0]
+  const checkbox = row().findByProps({ 'aria-label': '新对话默认选中' })
+  assert.equal(checkbox.type, 'input')
+  assert.equal(checkbox.props.type, 'checkbox')
+  assert.equal(checkbox.props.title, undefined)
+  assert.equal(checkbox.props.checked, false)
+  await act(async () => {
+    checkbox.props.onChange({ target: { checked: true } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+  assert.equal(remote.state.presets.find(preset => preset.id === 'g2').defaultSelected, true)
+  assert.deepEqual(remote.state.selection, ['g1'])
+  assert.equal(row().findByProps({ 'aria-label': '新对话默认选中' }).props.checked, true)
+  await act(async () => {
+    row().findByProps({ 'aria-label': '新对话默认选中' }).props.onChange({ target: { checked: false } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+  assert.equal(remote.state.presets.find(preset => preset.id === 'g2').defaultSelected, false)
+  assert.deepEqual(remote.state.selection, ['g1'])
   await act(async () => { renderer.unmount() })
 })
 

@@ -5,6 +5,7 @@ import {
   contentPrefixDomainSpec,
   createContentHost,
   createPreStepHandler,
+  isBlankOrdinarySession,
 } from '../lib/host.js'
 import { createApiHandler, MUTATE_PATH, STATE_PATH } from '../lib/api.js'
 import {
@@ -101,7 +102,7 @@ async function add(host, overrides = {}) {
 test('host starts with an empty library and stores display and popover settings in the global slot', async () => {
   const { host } = createHost()
   assert.deepEqual(host.snapshot('s1'), {
-    presets: [], displayMode: 'original', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
+    presets: [], displayMode: 'collapsed', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
   })
   await host.applyOperation({ type: 'setDisplayMode', mode: 'original' })
   assert.equal(host.snapshot().displayMode, 'original')
@@ -139,6 +140,14 @@ test('host adds, edits, reorders and validates presets', async () => {
   await add(host, { label: 'P2', value: '项二', scope: 'project', workspaceId: 'w1' })
   await add(host, { label: 'P1', value: '项一', scope: 'project', workspaceId: 'w1' })
   assert.deepEqual(host.snapshot('s1').presets.map(preset => preset.label), ['A', 'B', 'P2', 'P1'])
+  assert.equal(host.snapshot().presets[0].defaultSelected, false)
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: true } })
+  assert.equal(host.snapshot().presets.find(preset => preset.id === 'preset-1').defaultSelected, true)
+  await assert.rejects(
+    host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: 'yes' } }),
+    { code: 'invalid-request' },
+  )
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: false } })
 
   await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { label: ' ' } })
   assert.equal(host.snapshot().presets.find(preset => preset.id === 'preset-1').label, ' ')
@@ -225,6 +234,74 @@ test('selection keeps disabled ids, effective selection excludes them and re-ena
   await host.applyOperation({ type: 'setSelected', sessionId: 'ungrouped', presetId: 'preset-1', selected: true })
   await host.applyOperation({ type: 'setSelected', sessionId: 'ungrouped', presetId: 'preset-2', selected: true })
   assert.deepEqual(host.effectiveSelected('ungrouped').map(preset => preset.id), ['preset-1'])
+})
+
+test('blank new sessions follow current defaults by scope and can override them explicitly', async () => {
+  const { host } = createHost()
+  await add(host, { label: '全局默认', value: 'G', defaultSelected: true })
+  await add(host, { label: '项目默认', value: 'P', scope: 'project', workspaceId: 'w1', defaultSelected: true })
+  await add(host, { label: '别项目默认', value: 'X', scope: 'project', workspaceId: 'w2', defaultSelected: true })
+  await add(host, { label: '普通预置', value: 'N' })
+  assert.equal(host.trackBlankSession('s1'), true)
+  assert.equal(host.trackBlankSession('s1'), false)
+  assert.deepEqual(host.snapshot('s1').selectedIds, ['preset-1', 'preset-2', 'preset-3'])
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-1', 'preset-2'])
+
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: false } })
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-2'])
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: true } })
+
+  await host.applyOperation({ type: 'setSelected', sessionId: 's1', presetId: 'preset-2', selected: false })
+  assert.equal(host.selectionOf('s1').includes('preset-2'), false)
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-1'])
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: false } })
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-1'])
+
+  assert.equal(host.trackBlankSession('s2'), true)
+  assert.deepEqual(host.effectiveSelected('s2').map(preset => preset.id), ['preset-3'])
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-3', changes: { enabled: false } })
+  assert.deepEqual(host.effectiveSelected('s2'), [])
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-3', changes: { enabled: true } })
+  assert.deepEqual(host.effectiveSelected('s2').map(preset => preset.id), ['preset-3'])
+})
+
+test('first user message freezes a blank session selection so later default changes do not modify it', async () => {
+  const { host } = createHost()
+  await add(host, { label: '全局默认', value: 'G', defaultSelected: true })
+  await add(host, { label: '项目默认', value: 'P', scope: 'project', workspaceId: 'w1', defaultSelected: true })
+  host.trackBlankSession('s1')
+  const message = {
+    id: 'u1', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '原文' }],
+  }
+  const preStep = createPreStepHandler(host)
+  const decision = await preStep(
+    { agent: { id: 's1' }, messages: [message] },
+    async () => ({ kind: 'enter', messages: [message] }),
+  )
+  assert.equal(decision.messages[0].content[0].text,
+    `${PREFIX_OPEN}G${PREFIX_SEPARATOR}P${PREFIX_CLOSE}${PREFIX_SEPARATOR}原文`)
+  await host.applyOperation({ type: 'updatePreset', id: 'preset-1', changes: { defaultSelected: false } })
+  await add(host, { label: '后来默认', value: 'H', defaultSelected: true })
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-1', 'preset-2'])
+  const next = {
+    id: 'u2', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '下一轮' }],
+  }
+  const result = await preStep(
+    { agent: { id: 's1' }, messages: [next] },
+    async () => ({ kind: 'enter', messages: [next] }),
+  )
+  assert.ok(result.messages[0].content[0].text.startsWith(PREFIX_OPEN))
+  assert.ok(!result.messages[0].content[0].text.includes('H'))
+})
+
+test('default selection only tracks ordinary unseeded blank sessions', async () => {
+  const blank = { id: 'blank', header: { origin: undefined, isSeeded: false } }
+  assert.equal(isBlankOrdinarySession(blank, { blank: true }), true)
+  assert.equal(isBlankOrdinarySession({ ...blank, header: { ...blank.header, origin: 'subagent' } }, { blank: true }), false)
+  assert.equal(isBlankOrdinarySession({ ...blank, header: { ...blank.header, origin: 'side' } }, { blank: true }), false)
+  assert.equal(isBlankOrdinarySession({ ...blank, header: { ...blank.header, isSeeded: true } }, { blank: true }), false)
+  assert.equal(isBlankOrdinarySession(blank, { blank: false }), false)
+  assert.equal(isBlankOrdinarySession({ id: '', header: {} }, { blank: true }), false)
 })
 
 test('deleting a preset removes it from every session selection', async () => {
@@ -348,7 +425,7 @@ test('state routes read and mutate the Host model', async t => {
   let body = await response.json()
   assert.equal(body.ok, true)
   assert.deepEqual(body.value, {
-    presets: [], displayMode: 'original', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
+    presets: [], displayMode: 'collapsed', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
   })
 
   response = await fetch(`${base}${MUTATE_PATH}?sessionId=s1`, {

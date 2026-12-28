@@ -47,8 +47,9 @@ openspec validate --all --strict   # 改动规格/归档文档后
 
 - **消息标记是协议的一部分**：固定 `<dsh-content-prefix-v1>…</dsh-content-prefix-v1>`，前缀块与原文之间固定空两行；全局按 `order` 在前，项目在后。不要改标记文本、全局/项目顺序或分隔符；value 不裁剪、不转义，只拒绝其中包含完整开闭标记。
 - **注入只发生在 `agent/pre-step`**：先 `next()`；只改写本轮认领、`source.kind === 'user'` 消息的第一个文本块，并保留 `decision` 的其他字段（如 `startsRequestSeries`）。不要给历史消息重复注入，也不要保存「已注入消息 ID」。
-- **显示只改渲染**：`userText` matcher 只在原文 offset 0 匹配完整标记对；`conversation.user.text.node` 的 `content-prefix` renderer 只读节点数据。不得改写消息原文、字符偏移、模型输入或复制文本。显示模式默认 `original`，另一种是 `collapsed`。
-- **状态由 Host 持久化**：`content_prefix` 领域 version 1。全局记录含 `displayMode`、`popoverHeight`、`popoverWidth`；后两者默认分别为 500、338，合法范围分别为 200–800、260–800。旧记录缺少某个新字段时按默认值兼容，不要把 schema 改成必填导致旧数据打不开。允许的操作见 `lib/host.js` 的 `applyOperation`；Host 写操作经 `serialized` 排队，Client 只提交单字段/单 ID 操作。
+- **显示只改渲染**：`userText` matcher 只在原文 offset 0 匹配完整标记对；`conversation.user.text.node` 的 `content-prefix` renderer 只读节点数据。不得改写消息原文、字符偏移、模型输入或复制文本。显示模式默认 `collapsed`，另一种是 `original`。
+- **状态由 Host 持久化**：`content_prefix` 领域 version 1。全局记录含 `displayMode`、`popoverHeight`、`popoverWidth`；后两者默认分别为 500、338，合法范围分别为 200–800、260–800。预置的 `defaultSelected` 是可选布尔字段，旧记录缺失时按 `false` 兼容。旧记录缺少某个新字段时按默认值兼容，不要把 schema 改成必填导致旧数据打不开。允许的操作见 `lib/host.js` 的 `applyOperation`；Host 写操作经 `serialized` 排队，Client 只提交单字段/单 ID 操作。
+- **新对话默认勾选**：默认选择只作用于普通（`origin` 为空且 `isSeeded !== true`）的空白会话；Host 在内存中跟踪空白会话，首次用户消息经 `agent/pre-step` 固化到会话选择，手动 `setSelected` 也转为显式选择。不要把它实现成所有无选择记录的旧会话都套默认。
 - **尺寸设置与拖拽**：设置页的宽高修改仅在下次打开弹窗时生效（`ui.open` 时快照到 `ui` store 的 `popoverHeight` / `popoverWidth`）；弹窗上的拖拽用 `ui.setPopoverSize` 立即预览，抬起后调用 Host 的 `setPopoverSize` 持久化。锚点定位由 `useAnchoredPopoverPosition` 的 rAF 测量驱动，拖拽区域是顶部、右侧和右上角。
 - **鉴权**：state/mutate 路由保持 `auth: 'required'` 和同源读取；不要把权威数据迁到 localStorage。
 - **常量有副本**：`client.js` 运行在浏览器模块工厂里，不能直接 import `lib/core.js`。`normalizePopoverHeight/Width`、校验与尺寸常量在 client 中有本地副本；改默认值、范围或校验规则时同步 `lib/core.js` 和 `client.js`。

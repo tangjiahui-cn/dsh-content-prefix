@@ -160,7 +160,7 @@ window.__ModuleLoader__.load({
     function createContentStore() {
       let state = {
         presets: EMPTY,
-        displayMode: 'original',
+        displayMode: 'collapsed',
         popoverHeight: DEFAULT_POPOVER_HEIGHT,
         popoverWidth: DEFAULT_POPOVER_WIDTH,
         selections: {},
@@ -194,7 +194,7 @@ window.__ModuleLoader__.load({
         globalLoaded = true
         publish({
           presets: Array.isArray(value?.presets) ? value.presets : state.presets,
-          displayMode: value?.displayMode === 'collapsed' ? 'collapsed' : 'original',
+          displayMode: value?.displayMode === 'original' ? 'original' : 'collapsed',
           popoverHeight: normalizePopoverHeight(value?.popoverHeight),
           popoverWidth: normalizePopoverWidth(value?.popoverWidth),
           selections: nextSelections,
@@ -538,13 +538,22 @@ window.__ModuleLoader__.load({
 .dcp-manage:hover, .dcp-manage:focus-visible { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); outline: none; }
 .dcp-manage svg { display: block; width: 15px; height: 15px; }
 .dcp-manage-hint { padding: 0 14px 11px; color: var(--dsw-alias-state-warn-primary); font-size: 12px; line-height: 18px; }
-.dcp-settings { box-sizing: border-box; min-width: 0; min-height: 100%; display: flex; justify-content: center; padding: 12px clamp(12px, 3vw, 32px) 16px; color: var(--dsw-alias-label-primary); }
-.dcp-settings-inner { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dcp-settings { box-sizing: border-box; min-width: 0; min-height: 100%; display: flex; justify-content: center; padding: 10px clamp(4px, 1.5vw, 12px) 16px; color: var(--dsw-alias-label-primary); }
+.dcp-settings-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 560px) { .dcp-settings { padding: 8px 0 14px; } }
 .dcp-settings-head { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 0 0 0 10px; }
 .dcp-settings-head::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2px; border-radius: 2px; background: var(--dsw-alias-brand-primary); }
-.dcp-settings-head-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dcp-settings-head-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .dcp-settings-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 650; letter-spacing: .01em; }
 .dcp-settings-desc { margin: 0; max-width: 88ch; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 15px; }
+.dcp-settings-tabs { position: relative; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--dsw-alias-bg-module-platform, rgba(255, 255, 255, .04)); }
+.dcp-settings-tab-thumb { position: absolute; top: 3px; left: 3px; bottom: 3px; width: calc((100% - 8px) / 2); border: .5px solid var(--dsw-alias-border-l3, #5a5a5a); border-radius: 8px; background: var(--dsw-alias-bg-layer-3, rgba(255, 255, 255, .1)); transition: transform .18s ease; pointer-events: none; }
+.dcp-settings-tabs[data-tab="appearance"] .dcp-settings-tab-thumb { transform: translateX(calc(100% + 2px)); }
+.dcp-settings-tab { position: relative; z-index: 1; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary, #b9b9b9); font: inherit; font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; min-width: 0; cursor: pointer; transition: color .14s ease; }
+.dcp-settings-tab:hover:not([aria-selected="true"]) { color: var(--dsw-alias-label-primary, #eee); }
+.dcp-settings-tab[aria-selected="true"] { color: var(--dsw-alias-label-primary, #eee); font-weight: 600; }
+.dcp-settings-tab:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary, #4c6fff)); outline-offset: -2px; }
+.dcp-settings-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .dcp-count-pill { flex: 0 0 auto; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 5px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dcp-mode-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
 .dcp-mode-card-head { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-bottom: .5px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); }
@@ -579,9 +588,12 @@ window.__ModuleLoader__.load({
 .dcp-add { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 26px; padding: 0 11px; border: 0; border-radius: 8px; background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-base); font: inherit; font-size: 12px; line-height: 1; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent); }
 .dcp-settings .dcp-settings-error { margin: 0; }
 .dcp-settings-inner-error { color: var(--dsw-alias-state-error-primary); font-size: 11px; line-height: 15px; }
-.dcp-preset-list { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: transparent; }
-.dcp-preset-row { display: flex; align-items: flex-start; gap: 6px; min-width: 0; padding: 6px 10px 6px 3px; border-top: .5px solid var(--dsw-alias-border-l1); transition: background-color .14s ease, box-shadow .14s ease, opacity .14s ease; }
+.dcp-preset-list { display: flex; flex-direction: column; min-width: 0; overflow: visible; border: .5px solid var(--dsw-alias-border-l2); border-radius: 10px; background: transparent; }
+.dcp-preset-row { display: flex; align-items: flex-start; gap: 6px; min-width: 0; padding: 6px 10px 6px 3px; border-top: .5px solid var(--dsw-alias-border-l1); border-radius: 0; transition: background-color .14s ease, box-shadow .14s ease, opacity .14s ease; }
 .dcp-preset-row:first-child { border-top: 0; }
+.dcp-preset-row:first-child { border-radius: 10px 10px 0 0; }
+.dcp-preset-row:last-child { border-radius: 0 0 10px 10px; }
+.dcp-preset-row:only-child { border-radius: 10px; }
 .dcp-preset-row[data-disabled="true"] { opacity: .68; }
 .dcp-preset-row:hover { background: var(--dsw-alias-bg-layer-2); box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
 .dcp-preset-row:focus-within { box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
@@ -591,7 +603,14 @@ window.__ModuleLoader__.load({
 .dcp-drag:active { cursor: grabbing; }
 .dcp-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dcp-preset-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
-.dcp-plus-box { flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border: .5px solid var(--dsw-alias-border-l2); border-radius: 8px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 16px; line-height: 1; font-weight: 300; }
+.dcp-default-toggle { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
+.dcp-default-toggle:hover, .dcp-default-toggle:has(.dcp-default-checkbox:focus-visible) { z-index: 20; }
+.dcp-default-toggle::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 3px); z-index: 20; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--dsw-alias-tooltip-bg, #2b303b); pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity .08s ease, visibility 0s linear .08s; }
+.dcp-default-toggle::after { content: attr(data-dcp-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 20; box-sizing: border-box; width: max-content; max-width: min(50vw, calc(100vw - 24px)); padding: 3px 7px; border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-tooltip-bg, #2b303b); color: var(--dsw-alias-tooltip-label, #fff); font-size: 13px; font-weight: 400; line-height: 20px; letter-spacing: normal; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity .08s ease, visibility 0s linear .08s; }
+.dcp-default-toggle:hover::before, .dcp-default-toggle:has(.dcp-default-checkbox:focus-visible)::before { opacity: 1; visibility: visible; transition: opacity .08s ease, visibility 0s; }
+.dcp-default-toggle:hover::after, .dcp-default-toggle:has(.dcp-default-checkbox:focus-visible)::after { opacity: 1; visibility: visible; transition: opacity .08s ease, visibility 0s; }
+.dcp-default-checkbox { flex: 0 0 auto; box-sizing: border-box; width: 18px; height: 18px; margin: 0; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; }
+.dcp-default-checkbox:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .dcp-label-input { box-sizing: border-box; flex: 1 1 120px; min-width: 0; height: 26px; padding: 0 8px; border: .5px solid transparent; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .01em; line-height: 18px; outline: none; }
 .dcp-label-input:hover { background: var(--dsw-alias-bg-layer-2); }
 .dcp-label-input:focus { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
@@ -610,8 +629,12 @@ window.__ModuleLoader__.load({
 .dcp-preset-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 14px; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 14px; font-variant-numeric: tabular-nums; }
 .dcp-count { color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 14px; }
 .dcp-row-error { margin-right: auto; color: var(--dsw-alias-state-error-primary); font-size: 10px; line-height: 14px; }
-.dcp-bottom-note { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 14px; }
-.dcp-bottom-note em { font-style: normal; color: var(--dsw-alias-brand-primary); }
+.dcp-foot { margin: 0; padding-top: 6px; border-top: .5px solid var(--dsw-alias-border-l1, #3a3a3a); font-size: 10px; line-height: 14px; color: var(--dsw-alias-label-caption, #7d7d7d); }
+.dcp-star { min-width: 0; margin: 0; font-size: 10px; line-height: 14px; color: var(--dsw-alias-label-caption, #7d7d7d); }
+.dcp-star-link { display: inline-flex; align-items: center; gap: 4px; margin-left: 5px; padding: 3px 7px; min-height: 24px; border-radius: 5px; text-decoration: none; white-space: nowrap; color: var(--dsw-alias-brand-text, var(--dsw-alias-brand-primary, #4c6fff)); font: inherit; font-variant-numeric: tabular-nums; font-weight: 600; transition: background-color .14s ease, color .14s ease, box-shadow .14s ease; }
+.dcp-star-link:hover { background: var(--dsw-alias-interactive-bg-hover-accent, rgba(76, 111, 255, .14)); color: var(--dsw-alias-brand-primary, #4c6fff); }
+.dcp-star-link:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary, #4c6fff)); outline-offset: 2px; }
+.dcp-star-glyph { font-size: 10px; line-height: 1; }
 .dcp-prefix-node { display: block; margin: 0 0 2px; }
 .dcp-prefix-original { white-space: pre-wrap; }
 .dcp-prefix-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; line-height: 18px; opacity: .76; cursor: pointer; }
@@ -1145,7 +1168,16 @@ window.__ModuleLoader__.load({
       }, '⠿'),
       h('div', { className: 'dcp-body' },
         h('div', { className: 'dcp-preset-head' },
-          h('span', { className: 'dcp-plus-box', 'aria-hidden': true }, '＋'),
+          h('span', {
+            className: 'dcp-default-toggle',
+            'data-dcp-tip': '新对话默认选中',
+          }, h('input', {
+            type: 'checkbox',
+            className: 'dcp-default-checkbox',
+            checked: preset.defaultSelected === true,
+            'aria-label': '新对话默认选中',
+            onChange: event => { void update({ defaultSelected: event.target.checked }) },
+          })),
           h('input', {
             ref: labelRef,
             className: 'dcp-label-input',
@@ -1241,6 +1273,7 @@ window.__ModuleLoader__.load({
       const [dragId, setDragId] = useState(null)
       const [pendingFocusId, setPendingFocusId] = useState(null)
       const [settingsError, setSettingsError] = useState('')
+      const [tab, setTab] = useState('prefixes')
       const contextAvailable = Boolean(context)
       const activeScope = scope === 'project' && contextAvailable ? 'project' : 'global'
       const workspaceId = contextAvailable ? context.workspaceId : null
@@ -1256,6 +1289,30 @@ window.__ModuleLoader__.load({
 
       const changeScope = next => {
         setScope(next)
+      }
+      const switchTab = next => {
+        if (next !== 'prefixes' && next !== 'appearance') return
+        if (next === tab) return
+        setTab(next)
+      }
+      const onTabKeyDown = (event, current) => {
+        const order = ['prefixes', 'appearance']
+        const index = order.indexOf(current)
+        if (index === -1) return
+        let nextIndex = index
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % order.length
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + order.length) % order.length
+        else if (event.key === 'Home') nextIndex = 0
+        else if (event.key === 'End') nextIndex = order.length - 1
+        else return
+        event.preventDefault?.()
+        const next = order[nextIndex]
+        if (next === tab) return
+        switchTab(next)
+        if (typeof document !== 'undefined') {
+          const node = document.getElementById(`dcp-settings-tab-${next}`)
+          if (node !== null && typeof node.focus === 'function') node.focus()
+        }
       }
       const setMode = mode => { void store.mutate({ type: 'setDisplayMode', mode }, sessionId) }
       const setPopoverHeight = height => store.mutate({ type: 'setPopoverHeight', height }, sessionId)
@@ -1289,92 +1346,143 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dcp-settings-head' },
             h('div', { className: 'dcp-settings-head-text' },
               h('h2', { className: 'dcp-settings-title' }, '对话前缀'),
-              h('p', { className: 'dcp-settings-desc' }, '管理全局与当前项目的对话前缀，勾选后，发送消息时会自动把选中的内容拼到消息开头。'))),
-          h('section', { className: 'dcp-mode-card' },
-            h('div', { className: 'dcp-mode-card-head' },
-              h('span', { className: 'dcp-mode-card-glyph', 'aria-hidden': true }, h(EyeIcon, { off: false })),
-              h('h3', { className: 'dcp-mode-card-title' }, '显示风格')),
-            h('div', { className: 'dcp-mode-field' },
-              h('div', { className: 'dcp-mode-field-head' },
-                h('span', { className: 'dcp-mode-label' }, '显示模式'),
-                h('div', { className: 'dcp-select-wrap' },
-                  h('select', {
-                    className: 'dcp-select',
-                    'aria-label': '显示模式',
-                    value: state.displayMode,
-                    onChange: event => setMode(event.target.value),
-                  },
-                  h('option', { value: 'original' }, '原文显示'),
-                  h('option', { value: 'collapsed' }, '标签收起')))),
-              h('p', { className: 'dcp-mode-hint' },
-                '控制历史消息中前缀的呈现方式；只改变显示，不改变会话记录、模型输入和复制原文。'))),
-          h('section', { className: 'dcp-mode-card' },
-            h('div', { className: 'dcp-mode-card-head' },
-              h('span', { className: 'dcp-mode-card-glyph', 'aria-hidden': true }, h(SlidersIcon)),
-              h('h3', { className: 'dcp-mode-card-title' }, '使用风格')),
-            h('div', { className: 'dcp-mode-field' },
-              h('div', { className: 'dcp-mode-field-head' },
-                h('span', { className: 'dcp-mode-label' }, '弹窗高度设置'),
-                h(PopoverDimensionField, {
-                  label: '弹窗高度设置',
-                  value: state.popoverHeight,
-                  min: MIN_POPOVER_HEIGHT,
-                  max: MAX_POPOVER_HEIGHT,
-                  onCommit: setPopoverHeight,
-                })),
-              h('div', { className: 'dcp-mode-field-head dcp-mode-field-row' },
-                h('span', { className: 'dcp-mode-label' }, '弹窗宽度设置'),
-                h(PopoverDimensionField, {
-                  label: '弹窗宽度设置',
-                  value: state.popoverWidth,
-                  min: MIN_POPOVER_WIDTH,
-                  max: MAX_POPOVER_WIDTH,
-                  onCommit: setPopoverWidth,
-                })),
-              h('p', { className: 'dcp-mode-hint' },
-                `仅在下次打开选择弹窗时生效；默认宽度 ${DEFAULT_POPOVER_WIDTH}px、高度 ${DEFAULT_POPOVER_HEIGHT}px。可拖拽顶部调整高度、右侧调整宽度，或拖拽右上角同时调整。`))),
+              h('p', { className: 'dcp-settings-desc' }, '管理全局与当前项目的对话前缀；预置左侧勾选表示新对话默认选中。发送消息时会自动把选中的内容拼到消息开头。'))),
+          h('div', {
+            className: 'dcp-settings-tabs',
+            role: 'tablist',
+            'aria-label': '对话前缀设置',
+            'data-tab': tab,
+          },
+          h('span', { className: 'dcp-settings-tab-thumb', 'aria-hidden': true }),
+          h('button', {
+            id: 'dcp-settings-tab-prefixes',
+            type: 'button',
+            role: 'tab',
+            className: 'dcp-settings-tab',
+            'aria-selected': tab === 'prefixes',
+            'aria-controls': 'dcp-settings-panel-prefixes',
+            tabIndex: tab === 'prefixes' ? 0 : -1,
+            onClick: () => switchTab('prefixes'),
+            onKeyDown: event => onTabKeyDown(event, 'prefixes'),
+          }, '对话前缀'),
+          h('button', {
+            id: 'dcp-settings-tab-appearance',
+            type: 'button',
+            role: 'tab',
+            className: 'dcp-settings-tab',
+            'aria-selected': tab === 'appearance',
+            'aria-controls': 'dcp-settings-panel-appearance',
+            tabIndex: tab === 'appearance' ? 0 : -1,
+            onClick: () => switchTab('appearance'),
+            onKeyDown: event => onTabKeyDown(event, 'appearance'),
+          }, '显示与交互')),
           state.error ? h('div', { className: 'dcp-settings-error', role: 'alert' }, state.error) : null,
-          h('section', { className: 'dcp-settings-section' },
-            h('div', { className: 'dcp-scope' },
-              h(ScopeTabs, {
-                scope: activeScope,
-                onScope: changeScope,
-                project: contextAvailable,
-                labelPrefix: '配置作用域',
-                className: 'dcp-scope-tabs',
-              }),
-              contextAvailable ? h('span', { className: 'dcp-project-name' }, `当前项目：${context.title}`) : null),
-            h('div', { className: 'dcp-section-head' },
-              h('div', { className: 'dcp-section-label' },
-                h('h3', { className: 'dcp-section-title' }, '预置'),
-              h('span', { className: 'dcp-count-pill' }, `${list.length} 条`)),
-              h('button', {
-                type: 'button', className: 'dcp-add', onClick: () => { void createBlank() },
-              }, '＋ 新增对话前缀')),
-            h('div', { className: 'dcp-preset-list' },
-              list.length === 0
-                ? h('div', { className: 'dcp-empty' }, '还没有对话前缀。')
-                : list.map((preset, index) => h(PresetEditor, {
-                  key: preset.id,
-                  preset,
-                  index,
-                  total: list.length,
-                  list,
-                  context,
-                  store,
+          tab === 'prefixes'
+            ? h('div', {
+              className: 'dcp-settings-panel',
+              id: 'dcp-settings-panel-prefixes',
+              role: 'tabpanel',
+              'aria-labelledby': 'dcp-settings-tab-prefixes',
+            },
+            h('section', { className: 'dcp-settings-section' },
+              h('div', { className: 'dcp-scope' },
+                h(ScopeTabs, {
                   scope: activeScope,
-                  workspaceId,
-                  dragId,
-                  focusRequested: pendingFocusId === preset.id,
-                  onFocusHandled: clearFocusRequest,
-                  onDragStart: setDragId,
-                  onDragEnd: () => setDragId(null),
-                  onReorder: reorder,
-                }))),
-            h('div', { className: 'dcp-bottom-note' },
-              h('span', null, '拖拽左侧手柄排序；在「全局 / 项目」之间切换管理对应作用域。'),
-              h('span', null, '输入框工具行 → ', h('em', null, '对话前缀按钮'), ' 里勾选使用'))),
-          settingsError ? h('div', { className: 'dcp-settings-inner-error', role: 'alert' }, settingsError) : null))
+                  onScope: changeScope,
+                  project: contextAvailable,
+                  labelPrefix: '配置作用域',
+                  className: 'dcp-scope-tabs',
+                }),
+                contextAvailable ? h('span', { className: 'dcp-project-name' }, `当前项目：${context.title}`) : null),
+              h('div', { className: 'dcp-section-head' },
+                h('div', { className: 'dcp-section-label' },
+                  h('h3', { className: 'dcp-section-title' }, '预置'),
+                  h('span', { className: 'dcp-count-pill' }, `${list.length} 条`)),
+                h('button', {
+                  type: 'button', className: 'dcp-add', onClick: () => { void createBlank() },
+                }, '＋ 新增对话前缀')),
+              h('div', { className: 'dcp-preset-list' },
+                list.length === 0
+                  ? h('div', { className: 'dcp-empty' }, '还没有对话前缀。')
+                  : list.map((preset, index) => h(PresetEditor, {
+                    key: preset.id,
+                    preset,
+                    index,
+                    total: list.length,
+                    list,
+                    context,
+                    store,
+                    scope: activeScope,
+                    workspaceId,
+                    dragId,
+                    focusRequested: pendingFocusId === preset.id,
+                    onFocusHandled: clearFocusRequest,
+                    onDragStart: setDragId,
+                    onDragEnd: () => setDragId(null),
+                    onReorder: reorder,
+                  }))),
+              ),
+            settingsError ? h('div', { className: 'dcp-settings-inner-error', role: 'alert' }, settingsError) : null)
+            : h('div', {
+              className: 'dcp-settings-panel',
+              id: 'dcp-settings-panel-appearance',
+              role: 'tabpanel',
+              'aria-labelledby': 'dcp-settings-tab-appearance',
+            },
+            h('section', { className: 'dcp-mode-card' },
+              h('div', { className: 'dcp-mode-card-head' },
+                h('span', { className: 'dcp-mode-card-glyph', 'aria-hidden': true }, h(EyeIcon, { off: false })),
+                h('h3', { className: 'dcp-mode-card-title' }, '显示风格')),
+              h('div', { className: 'dcp-mode-field' },
+                h('div', { className: 'dcp-mode-field-head' },
+                  h('span', { className: 'dcp-mode-label' }, '显示模式'),
+                  h('div', { className: 'dcp-select-wrap' },
+                    h('select', {
+                      className: 'dcp-select',
+                      'aria-label': '显示模式',
+                      value: state.displayMode,
+                      onChange: event => setMode(event.target.value),
+                    },
+                    h('option', { value: 'original' }, '原文显示'),
+                    h('option', { value: 'collapsed' }, '标签收起')))),
+                h('p', { className: 'dcp-mode-hint' },
+                  '控制历史消息中前缀的呈现方式；只改变显示，不改变会话记录、模型输入和复制原文。'))),
+            h('section', { className: 'dcp-mode-card' },
+              h('div', { className: 'dcp-mode-card-head' },
+                h('span', { className: 'dcp-mode-card-glyph', 'aria-hidden': true }, h(SlidersIcon)),
+                h('h3', { className: 'dcp-mode-card-title' }, '使用风格')),
+              h('div', { className: 'dcp-mode-field' },
+                h('div', { className: 'dcp-mode-field-head' },
+                  h('span', { className: 'dcp-mode-label' }, '弹窗高度设置'),
+                  h(PopoverDimensionField, {
+                    label: '弹窗高度设置',
+                    value: state.popoverHeight,
+                    min: MIN_POPOVER_HEIGHT,
+                    max: MAX_POPOVER_HEIGHT,
+                    onCommit: setPopoverHeight,
+                  })),
+                h('div', { className: 'dcp-mode-field-head dcp-mode-field-row' },
+                  h('span', { className: 'dcp-mode-label' }, '弹窗宽度设置'),
+                  h(PopoverDimensionField, {
+                    label: '弹窗宽度设置',
+                    value: state.popoverWidth,
+                    min: MIN_POPOVER_WIDTH,
+                    max: MAX_POPOVER_WIDTH,
+                    onCommit: setPopoverWidth,
+                  })),
+                h('p', { className: 'dcp-mode-hint' },
+                  `仅在下次打开选择弹窗时生效；默认宽度 ${DEFAULT_POPOVER_WIDTH}px、高度 ${DEFAULT_POPOVER_HEIGHT}px。可拖拽顶部调整高度、右侧调整宽度，或拖拽右上角同时调整。`)))),
+          h('p', { className: 'dcp-foot' }, '改动会自动保存并立即生效，无需重启。'),
+          h('p', { className: 'dcp-star' },
+            '觉得好用？点开下面的链接，在仓库右上角点 Star 支持一下：',
+            h('a', {
+              className: 'dcp-star-link',
+              href: 'https://github.com/tangjiahui-cn/dsh-content-prefix',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+            },
+            h('span', { className: 'dcp-star-glyph', 'aria-hidden': true }, '\u2605'),
+            '点个 star'))))
     }
 
     function SettingsIcon(props) {

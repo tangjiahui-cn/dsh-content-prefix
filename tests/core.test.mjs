@@ -4,6 +4,7 @@ import {
   PREFIX_CLOSE,
   PREFIX_OPEN,
   PREFIX_SEPARATOR,
+  defaultSelectedPresetIds,
   effectiveSelectedPresets,
   injectIntoUserMessage,
   injectText,
@@ -11,6 +12,7 @@ import {
   isValidGlobalRecord,
   isValidPopoverHeight,
   isValidPopoverWidth,
+  isValidPresetRecord,
   moveId,
   normalizePopoverHeight,
   normalizePopoverWidth,
@@ -46,6 +48,22 @@ test('preset validation allows an empty draft and rejects wrong types or reserve
   assert.equal(isCompletePreset({ label: ' ', value: '内容' }), false)
   assert.equal(isCompletePreset({ label: '名称', value: '\n\t' }), false)
   assert.equal(isCompletePreset({ label: '名称', value: '内容' }), true)
+})
+
+test('old preset records may omit defaultSelected and new records validate the flag', () => {
+  const record = preset({ id: 'preset-a' })
+  assert.equal(isValidPresetRecord(record), true)
+  assert.equal(isValidPresetRecord({ ...record, defaultSelected: true }), true)
+  assert.equal(isValidPresetRecord({ ...record, defaultSelected: false }), true)
+  assert.equal(isValidPresetRecord({ ...record, defaultSelected: 'yes' }), false)
+  assert.deepEqual(
+    defaultSelectedPresetIds([
+      record,
+      preset({ id: 'preset-b', defaultSelected: true }),
+      preset({ id: 'preset-c', defaultSelected: false }),
+    ]),
+    ['preset-b'],
+  )
 })
 
 test('scope filtering orders global then project and excludes disabled or foreign projects', () => {
