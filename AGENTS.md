@@ -75,7 +75,7 @@ openspec validate --all --strict   # 改动规格/归档文档后
 
 ## NPM 发布
 
-见 [docs/npm-publish.md](./docs/npm-publish.md)。发布后按文档更新 `index.json` 并推送 `master`，Discover 才能发现新版本。
+见 [docs/npm-publish.md](./docs/npm-publish.md)。npm 发布成功后立即按文档更新 `index.json` 并推送 `master`，不等待 npm registry 可查；Discover 才能发现新版本。
 
 ## 代码风格
 

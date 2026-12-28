@@ -1,6 +1,6 @@
 # NPM 发布
 
-发布默认通过 GitHub Actions 自动完成，且只由 tag 推送触发：本机修改版本号并提交到 `master`，再推送匹配的 tag `v<version>`，远程工作流检查、测试并发布。npm 受理发布并进入 processing 即视为发布成功，不等待 registry 可查。普通 `master` 推送不会发布。
+发布默认通过 GitHub Actions 自动完成，且只由 tag 推送触发：本机修改版本号并提交到 `master`，再推送匹配的 tag `v<version>`，远程工作流检查、测试并发布。npm 受理发布并进入 processing 即视为发布成功，不等待 registry 可查；发布成功后立即更新 Discover 索引。普通 `master` 推送不会发布。
 
 ## 发布步骤
 
@@ -37,8 +37,8 @@
    ```
    `npm view` 暂时 404 不应判定为发布失败。
 
-7. 待 npm registry 可查后更新 Discover 市场索引 `index.json`：
-   - 在 `plugins[0].versions` 首位新增版本条目：`version`、`publishTimestamp`（npm registry 的 `time` 字段转 epoch 秒）、`source: { "type": "npm" }` 和 `engines.dsh`；不要提前更新。
+7. npm 发布成功后立即更新 Discover 市场索引 `index.json`，不等待 npm registry 可查：
+   - 在 `plugins[0].versions` 首位新增版本条目：`version`、`publishTimestamp`（使用更新索引时的 UTC epoch 秒数，或 Actions `Publish` 步骤完成时间）、`source: { "type": "npm" }` 和 `engines.dsh`。
    - 用当前 DSH 自带的 format-1 校验器验证：
      ```sh
      ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --input-type=module -e "
@@ -63,7 +63,7 @@
 ## 发布约束
 
 - 只有推送 `v*` tag 才会触发发布；普通 `master` 推送不发布。
-- `processing` 是 npm 受理发布后的处理阶段，此时即视为发布成功；不要等待 registry 完全可查，也不要等待 staged publishing 的人工审批。
+- `processing` 是 npm 受理发布后的处理阶段，此时即视为发布成功并立即更新 Discover 索引；不要等待 registry 完全可查，也不要等待 staged publishing 的人工审批。
 - 默认不要执行本地 `npm publish`，不需要 npm 登录、OTP 或 `NPM_TOKEN`；本地应急发布仅在用户明确要求时使用。
 - npm 发布成功后仍需同步更新并推送 `index.json`，否则 Discover 市场不会出现新版本。
 - 发布工作流为 `.github/workflows/release.yml`；Trusted Publisher 绑定仓库 `tangjiahui-cn/dsh-content-prefix` 和该文件名，不要随意改名。
