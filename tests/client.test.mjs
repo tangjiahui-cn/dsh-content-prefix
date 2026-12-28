@@ -130,9 +130,12 @@ test('client asset is a lazy module factory with explicit plugin services', () =
     'conversation.input.left',
     'conversation.input.overlay',
     'conversation.user.text.node',
+    'plugins.bundle.config',
     'settings.section',
     'settings.section.icon',
   ])
+  assert.equal(registrations.get('plugins.bundle.config').options.key, 'dsh-content-prefix')
+  assert.equal(registrations.get('plugins.bundle.config').component, registrations.get('settings.section').component)
   assert.equal(registrations.get('settings.section').options.id, 'content-prefix')
   assert.equal(registrations.get('settings.section').options.label, '对话前缀')
   assert.equal(registrations.get('settings.section.icon').options.id, 'content-prefix')

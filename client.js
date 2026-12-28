@@ -1578,6 +1578,12 @@ window.__ModuleLoader__.load({
         inject: () => ({ store, contexts }),
       }, SettingsSection))
 
+      ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+        name: 'plugins.bundle.config',
+        key: 'dsh-content-prefix',
+        inject: () => ({ store, contexts }),
+      }, SettingsSection))
+
       ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
         name: 'settings.section.icon',
         id: 'content-prefix',

@@ -115,10 +115,12 @@ function createHarness(remote, registrations) {
     input: registrations.get('conversation.input.left').component,
     overlay: registrations.get('conversation.input.overlay').component,
     settings: registrations.get('settings.section').component,
+    bundle: registrations.get('plugins.bundle.config').component,
     node: registrations.get('conversation.user.text.node').component,
     inputInject: registrations.get('conversation.input.left').options.inject(),
     overlayInject: registrations.get('conversation.input.overlay').options.inject(),
     settingsInject: registrations.get('settings.section').options.inject(),
+    bundleInject: registrations.get('plugins.bundle.config').options.inject(),
     nodeInject: registrations.get('conversation.user.text.node').options.inject(),
   }
 }
@@ -857,6 +859,24 @@ test('设置页：标签页支持方向键切换', async () => {
     buttonByText(root, '显示与交互').props.onKeyDown({ key: 'ArrowLeft', preventDefault() {} })
   })
   assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], true)
+  await act(async () => { renderer.unmount() })
+})
+
+test('插件详情页：设置标签复用对话前缀设置页', async () => {
+  const remote = createRemote()
+  const h = await boot(remote)
+  const token = {}
+  h.bundleInject.contexts.register(token, { sessionId: 's1', workspaceId: 'w1', title: 'Project A' })
+  let renderer
+  await act(async () => {
+    renderer = TestRenderer.create(React.createElement(h.bundle, { ...h.bundleInject, view: 'page' }))
+  })
+  const root = renderer.root
+  assert.equal(h.bundle, h.settings)
+  assert.equal(root.findByProps({ className: 'dcp-settings-head' }).findByType('h2').props.children, '对话前缀')
+  assert.equal(root.findByProps({ className: 'dcp-settings-tabs' }).props['data-tab'], 'prefixes')
+  assert.equal(root.findAll(node => node.props && node.props['data-preset-id']).length, 3)
+  assert.ok(textOf(renderer.toJSON()).includes('改动会自动保存并立即生效'))
   await act(async () => { renderer.unmount() })
 })
 
