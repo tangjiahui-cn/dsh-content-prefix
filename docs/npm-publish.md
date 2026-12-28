@@ -37,11 +37,35 @@
    ```
    `npm view` 暂时 404 不应判定为发布失败。
 
+7. 待 npm registry 可查后更新 Discover 市场索引 `index.json`：
+   - 在 `plugins[0].versions` 首位新增版本条目：`version`、`publishTimestamp`（npm registry 的 `time` 字段转 epoch 秒）、`source: { "type": "npm" }` 和 `engines.dsh`；不要提前更新。
+   - 用当前 DSH 自带的 format-1 校验器验证：
+     ```sh
+     ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --input-type=module -e "
+     import fs from 'node:fs'
+     import path from 'node:path'
+     import { pathToFileURL } from 'node:url'
+     const validator = path.dirname(process.env.DSH_INSTALL_DIR) + '/dsh-plugin-market-index/lib/index.js'
+     const m = await import(pathToFileURL(validator).href)
+     const idx = m.parseMarketIndex(JSON.parse(fs.readFileSync('index.json','utf8')), 'https://raw.githubusercontent.com/tangjiahui-cn/dsh-content-prefix/master/index.json')
+     console.log('VALID', idx.format, idx.plugins[0].name, m.marketInstallTarget(idx.plugins[0].name, idx.plugins[0].versions[0]))
+     "
+     ```
+     期望输出 `VALID 1 dsh-content-prefix { spec: 'dsh-content-prefix@<version>' }`。
+   - 提交并推送 `master`：
+     ```sh
+     git add index.json
+     git commit -m "chore(market): 更新 <version> 索引"
+     git push origin master
+     ```
+   - Discover 索引源固定使用 `https://raw.githubusercontent.com/tangjiahui-cn/dsh-content-prefix/master/index.json`；raw 缓存可能需要几分钟。`index.json` 只用于仓库 raw 地址，不需要打进 npm tarball。
+
 ## 发布约束
 
 - 只有推送 `v*` tag 才会触发发布；普通 `master` 推送不发布。
 - `processing` 是 npm 受理发布后的处理阶段，此时即视为发布成功；不要等待 registry 完全可查，也不要等待 staged publishing 的人工审批。
 - 默认不要执行本地 `npm publish`，不需要 npm 登录、OTP 或 `NPM_TOKEN`；本地应急发布仅在用户明确要求时使用。
+- npm 发布成功后仍需同步更新并推送 `index.json`，否则 Discover 市场不会出现新版本。
 - 发布工作流为 `.github/workflows/release.yml`；Trusted Publisher 绑定仓库 `tangjiahui-cn/dsh-content-prefix` 和该文件名，不要随意改名。
 - 工作流必须包含 `permissions: id-token: write`，并使用 `npm publish --provenance`；不要配置 `registry-url`、`NODE_AUTH_TOKEN` 或 npm token secret。
 - CI 使用的 npm 必须 `>= 11.5.1`（当前固定为 `npm@11.19.0`）。

@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Content Prefix",
+    "zh": "对话前缀"
+  },
+  "description": {
+    "en": "Reusable content prefixes for DeepSeek Harness: maintain presets globally and per project, select them per session, and automatically prepend them to outgoing messages. Each preset can be marked as selected by default for new conversations, and history messages support direct-text or collapsed-label display.",
+    "zh": "给 DeepSeek Harness 的发送消息加可复用前缀：按全局与项目维护预置，在会话中选择后自动拼到消息开头。预置可设为新对话默认选中，历史消息支持原文显示与标签收起两种显示模式。"
+  },
+  "metadata": {
+    "categories": {
+      "ui": {
+        "title": {
+          "en": "UI Enhancements",
+          "zh": "界面增强"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-content-prefix",
+      "title": {
+        "en": "Content Prefix",
+        "zh": "对话前缀"
+      },
+      "description": {
+        "en": "Maintain reusable prefixes globally and per project, choose which ones apply to each session, and prepend them automatically to messages. Supports enabling/disabling, ordering, per-session overrides, default selection for new conversations, inline editing, a resizable selection popover, and collapsed or direct history display.",
+        "zh": "按全局与项目维护可复用前缀，在会话中勾选后自动拼到发送消息开头。支持启用/停用、排序、会话级覆盖、新对话默认选中、行内编辑、可调整大小的选择浮层，以及标签收起或原文显示。"
+      },
+      "icon": "https://raw.githubusercontent.com/tangjiahui-cn/assets/master/dsh-content-prefix/icon-v1.svg",
+      "author": "tangjiahui-cn",
+      "homepage": "https://github.com/tangjiahui-cn/dsh-content-prefix",
+      "repository": {
+        "url": "https://github.com/tangjiahui-cn/dsh-content-prefix"
+      },
+      "metadata": {
+        "category": "ui",
+        "keywords": [
+          "对话前缀",
+          "消息前缀",
+          "提示词前缀",
+          "常用文本",
+          "content prefix",
+          "message prefix",
+          "prompt prefix",
+          "prompt shortcuts"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.1.6",
+          "publishTimestamp": 1798448691,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
+          }
+        },
+        {
+          "version": "0.1.5",
+          "publishTimestamp": 1798427322,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
+          }
+        },
+        {
+          "version": "0.1.4",
+          "publishTimestamp": 1798423824,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
+          }
+        },
+        {
+          "version": "0.1.3",
+          "publishTimestamp": 1798189819,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5"
+          }
+        },
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1798188555,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5"
+          }
+        },
+        {
+          "version": "0.1.1",
+          "publishTimestamp": 1798187545,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -52,6 +52,9 @@ jobs:
       - name: Pack dry-run
         run: npm pack --dry-run
 
+      - name: Validate Discover market index
+        run: node -e "JSON.parse(require('node:fs').readFileSync('index.json','utf8')); console.log('market index JSON OK')"
+
       - name: Ensure version is not already published
         run: |
           VERSION="$(node -p "require('./package.json').version")"

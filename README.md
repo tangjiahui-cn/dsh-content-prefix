@@ -79,7 +79,27 @@
 
 ## 安装
 
-在 DSH 的插件页使用「添加插件」，选择本仓库目录安装。安装后不需要构建步骤。
+支持 DSH 桌面端或 Web 端，安装后不需要构建步骤。
+
+### 从插件市场安装
+
+在 DSH 中打开 **Plugins → Discover → Index sources**，添加：
+
+```text
+https://raw.githubusercontent.com/tangjiahui-cn/dsh-content-prefix/master/index.json
+```
+
+然后在 Discover 中搜索「对话前缀」并安装。
+
+### 从 npm 安装
+
+```sh
+dsh plugin --profile <你的 profile> add dsh-content-prefix
+```
+
+### 从本地目录安装
+
+在 DSH 的插件页使用「添加插件」，选择本仓库目录安装。
 
 启用后：
 

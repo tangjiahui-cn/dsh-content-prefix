@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- 新增 Discover 插件市场索引 `index.json`，收录已发布的 `0.1.1`–`0.1.6` 版本，并在 README 中补充市场索引与 npm 安装方式。
+
 ## 0.1.6 - 2026-12-28
 
 - 对话前缀设置页额外注册到 `plugins.bundle.config`，插件管理器的对话前缀详情页「设置」标签可打开同一设置页。

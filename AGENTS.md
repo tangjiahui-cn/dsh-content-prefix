@@ -25,6 +25,7 @@
 | `tests/ui.test.mjs` | `react-test-renderer` UI 测试、部分 CSS/source 断言 |
 | `openspec/specs/content-prefix/spec.md` | 主规格 |
 | `openspec/changes/archive/` | 已归档变更（历史参考，不是活跃规格） |
+| `index.json` | Discover 插件市场索引（format 1）：插件元数据与已发布版本 |
 | `locale/` | 中文 / 英文插件元数据 |
 
 ## 环境与命令
@@ -74,7 +75,7 @@ openspec validate --all --strict   # 改动规格/归档文档后
 
 ## NPM 发布
 
-见 [docs/npm-publish.md](./docs/npm-publish.md)。
+见 [docs/npm-publish.md](./docs/npm-publish.md)。发布后按文档更新 `index.json` 并推送 `master`，Discover 才能发现新版本。
 
 ## 代码风格
 
