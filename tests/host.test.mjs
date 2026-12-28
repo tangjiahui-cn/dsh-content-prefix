@@ -236,6 +236,33 @@ test('selection keeps disabled ids, effective selection excludes them and re-ena
   assert.deepEqual(host.effectiveSelected('ungrouped').map(preset => preset.id), ['preset-1'])
 })
 
+test('setAllSelected adds or removes only usable presets for the session scope', async () => {
+  const { host } = createHost()
+  await add(host, { label: '全局一', value: 'G1' })
+  await add(host, { label: '全局二', value: 'G2' })
+  await add(host, { label: '项目一', value: 'P1', scope: 'project', workspaceId: 'w1' })
+  await add(host, { label: '别项目', value: 'X', scope: 'project', workspaceId: 'w2' })
+  await add(host, { label: '已停用', value: 'Off', enabled: false })
+  await add(host, { label: '', value: '' })
+  await host.applyOperation({ type: 'setSelected', sessionId: 's1', presetId: 'preset-5', selected: true })
+
+  await host.applyOperation({ type: 'setAllSelected', sessionId: 's1', selected: true })
+  assert.deepEqual(host.effectiveSelected('s1').map(preset => preset.id), ['preset-1', 'preset-2', 'preset-3'])
+  assert.ok(host.selectionOf('s1').includes('preset-5'))
+  await host.applyOperation({ type: 'setAllSelected', sessionId: 's1', selected: false })
+  assert.deepEqual(host.effectiveSelected('s1'), [])
+  assert.ok(host.selectionOf('s1').includes('preset-5'))
+
+  await host.applyOperation({ type: 'setAllSelected', sessionId: 'ungrouped', selected: true })
+  assert.deepEqual(host.effectiveSelected('ungrouped').map(preset => preset.id), ['preset-1', 'preset-2'])
+  await host.applyOperation({ type: 'setAllSelected', sessionId: 's2', selected: true })
+  assert.deepEqual(host.effectiveSelected('s2').map(preset => preset.id), ['preset-1', 'preset-2', 'preset-4'])
+  await assert.rejects(
+    host.applyOperation({ type: 'setAllSelected', sessionId: 's1', selected: 'yes' }),
+    { code: 'invalid-request' },
+  )
+})
+
 test('blank new sessions follow current defaults by scope and can override them explicitly', async () => {
   const { host } = createHost()
   await add(host, { label: '全局默认', value: 'G', defaultSelected: true })

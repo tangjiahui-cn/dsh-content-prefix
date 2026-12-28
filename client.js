@@ -532,6 +532,9 @@ window.__ModuleLoader__.load({
 .dcp-empty { padding: 24px 12px; color: var(--dsw-alias-label-secondary); font-size: 12px; text-align: center; }
 .dcp-popover-error, .dcp-settings-error { margin: 0 14px 8px; color: var(--dsw-alias-state-error-primary); font-size: 12px; line-height: 18px; }
 .dcp-popover-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
+.dcp-select-summary { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dcp-select-all { flex: none; width: 14px; height: 14px; margin: 0; accent-color: var(--dsw-alias-brand-primary); cursor: pointer; }
+.dcp-select-all:disabled { opacity: .45; cursor: default; }
 .dcp-link { padding: 2px 0; border: 0; background: transparent; color: var(--dsw-alias-brand-primary); font: inherit; font-size: 12px; line-height: 20px; text-decoration: none; cursor: pointer; }
 .dcp-link:disabled { color: var(--dsw-alias-label-secondary); opacity: .68; cursor: default; }
 .dcp-manage { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
@@ -799,6 +802,12 @@ window.__ModuleLoader__.load({
       const workspaceId = project ? project.workspaceId : null
       const effective = effectiveSelected(state.presets, selectedIds, workspaceId)
       const count = effective.length
+      const available = [
+        ...presetsForScope(state.presets, 'global', workspaceId, false),
+        ...presetsForScope(state.presets, 'project', workspaceId, false),
+      ]
+      const allSelected = available.length > 0 && count === available.length
+      const someSelected = count > 0 && !allSelected
       const showScope = uiState.viewIds !== null
 
       useEffect(() => {
@@ -1027,15 +1036,30 @@ window.__ModuleLoader__.load({
       h('div', { className: 'dcp-list' },
         items.length > 0 ? items.map(row) : h('div', { className: 'dcp-empty' }, query ? '没有匹配的对话前缀。' : '当前没有可用的对话前缀。')),
       h('div', { className: 'dcp-popover-foot' },
-        h('button', {
-          type: 'button',
-          className: 'dcp-link',
-          disabled: !showScope && count === 0,
-          onClick: () => {
-            if (showScope) ui.clearFilter()
-            else if (count > 0) ui.snapshotSelection(effective.map(preset => preset.id))
-          },
-        }, showScope ? '全部' : `选中${count}条`),
+        h('div', { className: 'dcp-select-summary' },
+          h('input', {
+            type: 'checkbox',
+            className: 'dcp-select-all',
+            checked: allSelected,
+            disabled: available.length === 0,
+            ref: node => { if (node) node.indeterminate = someSelected },
+            'aria-label': allSelected ? '取消全选对话前缀' : '全选对话前缀',
+            onChange: event => {
+              void store.mutate({
+                type: 'setAllSelected',
+                selected: event.target.checked,
+              }, sessionId)
+            },
+          }),
+          h('button', {
+            type: 'button',
+            className: 'dcp-link',
+            disabled: !showScope && count === 0,
+            onClick: () => {
+              if (showScope) ui.clearFilter()
+              else if (count > 0) ui.snapshotSelection(effective.map(preset => preset.id))
+            },
+          }, showScope ? '切换全部' : `选中${count}条`)),
         h('button', {
           type: 'button',
           className: 'dcp-manage',

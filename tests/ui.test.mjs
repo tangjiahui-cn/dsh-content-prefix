@@ -44,6 +44,16 @@ function createRemote() {
         state.selection = state.selection.filter(id => id !== body.presetId)
         if (body.selected) state.selection.push(body.presetId)
       }
+      if (body.type === 'setAllSelected') {
+        const usable = state.presets.filter(item => item.enabled
+          && typeof item.label === 'string' && item.label.trim() !== ''
+          && (item.scope === 'global'
+            || (item.scope === 'project' && item.workspaceId === 'w1')))
+          .map(item => item.id)
+        state.selection = body.selected
+          ? [...new Set([...state.selection, ...usable])]
+          : state.selection.filter(id => !usable.includes(id))
+      }
       if (body.type === 'setDisplayMode') state.displayMode = body.mode
       if (body.type === 'setPopoverHeight') state.popoverHeight = body.height
       if (body.type === 'setPopoverWidth') state.popoverWidth = body.width
@@ -193,7 +203,7 @@ test('使用页：入口打开浮层，显示有效选中数，支持切 tab 和
   assert.equal(manageButton.type, 'button')
   assert.equal(manageButton.findByType('svg').props['aria-hidden'], true)
   assert.ok(!textOf(dialog.props.children).includes('管理预置'))
-  assert.equal(dialog.findAll(node => node.type === 'input' && node.props.type === 'checkbox').length, 2)
+  assert.equal(dialog.findAll(node => node.type === 'input' && node.props.type === 'checkbox').length, 3)
   assert.equal(dialog.findAll(node => node.props && node.props.className === 'dcp-item-scope').length, 0)
   assert.equal(
     dialog.findAllByType('label').find(label => textOf(label.props.children).includes('全局一')).props['data-checked'],
@@ -212,6 +222,52 @@ test('使用页：入口打开浮层，显示有效选中数，支持切 tab 和
   await act(async () => { projectCheckbox.props.onChange({ target: { checked: true } }) })
   assert.ok(remote.state.selection.includes('p1'))
   assert.equal(buttonByText(root.findByProps({ role: 'dialog' }), '选中2条').props.disabled, false)
+  await act(async () => { renderer.unmount() })
+})
+
+test('使用页：底部全选框展示半选状态并支持全选与取消全选', async () => {
+  const remote = createRemote()
+  const h = await boot(remote)
+  const props = propsFor(h)
+  let renderer
+  await act(async () => {
+    renderer = TestRenderer.create(React.createElement(React.Fragment, null,
+      React.createElement(h.input, props),
+      React.createElement(h.overlay, props)))
+  })
+  const root = renderer.root
+  await act(async () => { root.findByProps({ 'aria-haspopup': 'dialog' }).props.onClick() })
+  const master = () => root.findByProps({ className: 'dcp-select-all' })
+  let node = {}
+  master().props.ref(node)
+  assert.equal(master().props.checked, false)
+  assert.equal(node.indeterminate, true)
+  assert.equal(master().props.disabled, false)
+  assert.equal(master().props['aria-label'], '全选对话前缀')
+  assert.ok(buttonByText(root.findByProps({ role: 'dialog' }), '选中1条'))
+
+  await act(async () => {
+    master().props.onChange({ target: { checked: true } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+  assert.deepEqual([...remote.state.selection].sort(), ['g1', 'g2', 'p1'])
+  node = {}
+  master().props.ref(node)
+  assert.equal(master().props.checked, true)
+  assert.equal(node.indeterminate, false)
+  assert.equal(master().props['aria-label'], '取消全选对话前缀')
+  assert.ok(textOf(renderer.toJSON()).includes('选中3条'))
+
+  await act(async () => {
+    master().props.onChange({ target: { checked: false } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+  node = {}
+  master().props.ref(node)
+  assert.equal(master().props.checked, false)
+  assert.equal(node.indeterminate, false)
+  assert.deepEqual(remote.state.selection, [])
+  assert.ok(textOf(renderer.toJSON()).includes('选中0条'))
   await act(async () => { renderer.unmount() })
 })
 
@@ -641,7 +697,7 @@ test('使用页：只有标题、内容为空的预置仍然显示，选中后�
   await act(async () => { root.findByProps({ 'aria-haspopup': 'dialog' }).props.onClick() })
   let dialog = root.findByProps({ role: 'dialog' })
   assert.ok(textOf(dialog.props.children).includes('只有标题'))
-  assert.equal(dialog.findAll(node => node.type === 'input' && node.props.type === 'checkbox').length, 3)
+  assert.equal(dialog.findAll(node => node.type === 'input' && node.props.type === 'checkbox').length, 4)
   const row = dialog.findAllByType('label').find(label => textOf(label.props.children).includes('只有标题'))
   await act(async () => { row.findByType('input').props.onChange({ target: { checked: true } }) })
   assert.ok(remote.state.selection.includes('title-only'))
@@ -650,7 +706,7 @@ test('使用页：只有标题、内容为空的预置仍然显示，选中后�
   await act(async () => { renderer.unmount() })
 })
 
-test('使用页：点击选中x条进入快照筛选并变为全部，点击全部退出', async () => {
+test('使用页：点击选中x条进入快照筛选并变为切换全部，点击切换全部退出', async () => {
   const remote = createRemote()
   const h = await boot(remote)
   const props = propsFor(h)
@@ -669,16 +725,16 @@ test('使用页：点击选中x条进入快照筛选并变为全部，点击全�
   assert.deepEqual(JSON.parse(JSON.stringify(h.overlayInject.ui.getSnapshot().viewIds)), ['g1', 'g2'])
   dialog = root.findByProps({ role: 'dialog' })
   assert.equal(dialog.findAll(node => node.props && node.props.className === 'dcp-item-scope').length, 2)
-  assert.equal(buttonByText(dialog, '全部').props.disabled, false)
+  assert.equal(buttonByText(dialog, '切换全部').props.disabled, false)
 
   await act(async () => { labelWith('全局一').findByType('input').props.onChange({ target: { checked: false } }) })
   dialog = root.findByProps({ role: 'dialog' })
   assert.ok(textOf(dialog.props.children).includes('全局一'))
   assert.ok(textOf(dialog.props.children).includes('全局二'))
-  assert.equal(buttonByText(dialog, '全部').props.disabled, false)
+  assert.equal(buttonByText(dialog, '切换全部').props.disabled, false)
   assert.deepEqual(JSON.parse(JSON.stringify(h.overlayInject.ui.getSnapshot().viewIds)), ['g1', 'g2'])
 
-  await act(async () => { buttonByText(dialog, '全部').props.onClick() })
+  await act(async () => { buttonByText(dialog, '切换全部').props.onClick() })
   dialog = root.findByProps({ role: 'dialog' })
   assert.equal(h.overlayInject.ui.getSnapshot().viewIds, null)
   assert.ok(textOf(dialog.props.children).includes('全局一'))
