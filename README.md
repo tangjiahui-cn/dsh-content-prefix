@@ -87,7 +87,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| DSH | `0.3.0-rc.5` |
+| DSH | `0.3.0-rc.5`、`0.4.0-rc.1` |
 | Node.js | `24.21.0`（Volta pin + `.nvmrc`） |
 | pnpm | `11.26.0`（Volta pin） |
 | 包 / 插件 row | `dsh-content-prefix` / `content-prefix` |
@@ -106,9 +106,9 @@ openspec validate --all --strict
 
 ### 已核对的 DSH 接口
 
-- `conversation.input.left`、`conversation.input.overlay`、`settings.section`、`settings.section.icon`、`conversation.user.text.node` 在 `0.3.0-rc.5` 均存在。
+- `conversation.input.left`、`conversation.input.overlay`、`settings.section`、`settings.section.icon`、`conversation.user.text.node` 在 `0.3.0-rc.5` 与 `0.4.0-rc.1` 均存在。
 - `agent/pre-step` 是 waterfall；返回 `enter` 的 `decision.messages` 会在首次 attempt 写入 `user/message`，重试不会重新调用 pre-step。处理时先调用 `next()`，只替换本轮已认领且 `source.kind === 'user'` 的消息，并保留 `startsRequestSeries` 等 decision 字段。
-- DSH 工作区会话归属来自 `Workspace.sessionIds`，不是 `SessionHeader` 的字段；使用 `agent.id` 与 `workspaceRegistry.list()` 做唯一匹配。`settings.section` 是 root scope，只收到 `close`。
+- DSH 工作区会话归属来自 `Workspace.sessionIds`，不是 `SessionHeader` 的字段；使用 `agent.id` 与 `workspaceRegistry.list()` 返回的 `Workspace.id` 做唯一匹配，同时兼容旧 `workspaceId` 字段。`settings.section` 是 root scope，只收到 `close`。
 - 「管理预置」通过 `ctx.slots.entries('sidebar.settings')` → `row.store.create().actions.openSection('content-prefix')` 打开设置分区；不可用时保留浮层并提示设置路径。
 - 预置、会话选择和显示偏好使用 `ctx.storageDomain` 的 `content_prefix` 领域（版本 1）；Client 通过同源、默认要求认证的 `/plugins/dsh-content-prefix/*` 路由读写，不把 localStorage 当作权威数据源。
 

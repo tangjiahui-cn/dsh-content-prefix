@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 - 2026-12-28
+
+- 放宽 `engines.dsh` 为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，同时兼容 DSH `0.3.0-rc.5` 与 `0.4.0-rc.1`。
+- 修复 Host 端项目作用域解析读取 `Workspace.id`，同时兼容旧 `workspaceId` 字段。
+
 ## 0.1.0 - 2026-12-25
 
 - 新增独立的 DSH「对话前缀」插件，包名 `dsh-content-prefix`，row id `content-prefix`。

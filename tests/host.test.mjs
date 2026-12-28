@@ -59,11 +59,11 @@ function createFakeDomain() {
   }
 }
 
-function createRegistry(membership = {}) {
+function createRegistry(membership = {}, workspaceIdField = 'id') {
   return {
     list() {
       return Object.entries(membership).map(([workspaceId, sessionIds]) => ({
-        workspaceId,
+        [workspaceIdField]: workspaceId,
         title: `Project ${workspaceId}`,
         sessionIds,
       }))
@@ -262,6 +262,14 @@ test('project resolution requires one workspace and unknown or multiple membersh
     getWorkspaceRegistry: () => undefined,
   })
   assert.equal(noWorkspace.resolveWorkspaceId('one'), null)
+})
+
+test('project resolution accepts the real Workspace.id and the legacy workspaceId shape', async () => {
+  const real = createHost({ registry: createRegistry({ w1: ['s1'] }) })
+  assert.equal(real.host.resolveWorkspaceId('s1'), 'w1')
+
+  const legacy = createHost({ registry: createRegistry({ w1: ['s1'] }, 'workspaceId') })
+  assert.equal(legacy.host.resolveWorkspaceId('s1'), 'w1')
 })
 
 test('pre-step wraps only the current claimed user messages and preserves decision extras', async () => {

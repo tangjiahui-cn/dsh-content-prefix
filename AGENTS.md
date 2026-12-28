@@ -29,7 +29,7 @@
 
 ## 环境与命令
 
-开发环境以 Volta 和 `.nvmrc` 固定在 Node `24.21.0`、pnpm `11.26.0`；已核对的 DSH 版本是 `0.3.0-rc.5`。
+开发环境以 Volta 和 `.nvmrc` 固定在 Node `24.21.0`、pnpm `11.26.0`；已核对的 DSH 版本是 `0.3.0-rc.5` 与 `0.4.0-rc.1`，`engines.dsh` 需同时兼容两者。
 
 ```sh
 pnpm check                         # 仅 node --check 语法检查
