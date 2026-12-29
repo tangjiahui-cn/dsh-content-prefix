@@ -26,6 +26,8 @@ window.__ModuleLoader__.load({
     const POPOVER_RENDER_MIN_HEIGHT = 96
     const POPOVER_VIEWPORT_MARGIN = 12
     const POPOVER_ANCHOR_GAP = 8
+    const BADGE_STYLES = ['solid', 'outline', 'none']
+    const DEFAULT_BADGE_STYLE = 'solid'
 
     function isNonEmptyText(value) {
       return typeof value === 'string' && value.trim() !== ''
@@ -161,6 +163,7 @@ window.__ModuleLoader__.load({
       let state = {
         presets: EMPTY,
         displayMode: 'collapsed',
+        badgeStyle: DEFAULT_BADGE_STYLE,
         popoverHeight: DEFAULT_POPOVER_HEIGHT,
         popoverWidth: DEFAULT_POPOVER_WIDTH,
         selections: {},
@@ -195,6 +198,7 @@ window.__ModuleLoader__.load({
         publish({
           presets: Array.isArray(value?.presets) ? value.presets : state.presets,
           displayMode: value?.displayMode === 'original' ? 'original' : 'collapsed',
+          badgeStyle: BADGE_STYLES.includes(value?.badgeStyle) ? value.badgeStyle : DEFAULT_BADGE_STYLE,
           popoverHeight: normalizePopoverHeight(value?.popoverHeight),
           popoverWidth: normalizePopoverWidth(value?.popoverWidth),
           selections: nextSelections,
@@ -485,6 +489,7 @@ window.__ModuleLoader__.load({
 .dcp-left-button::after { content: attr(data-dcp-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 10; box-sizing: border-box; width: max-content; max-width: min(50vw, calc(100vw - 24px)); padding: 3px 7px; border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-tooltip-bg, #2b303b); color: var(--dsw-alias-tooltip-label, #fff); font-size: 13px; font-weight: 400; line-height: 20px; letter-spacing: normal; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity .12s ease, visibility 0s linear .12s; }
 .dcp-left-button:hover::after, .dcp-left-button:focus-visible::after { opacity: 1; visibility: visible; transition: opacity .12s ease .45s, visibility 0s linear .45s; }
 .dcp-left-badge { position: absolute; top: -3px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); font-size: 10px; line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.dcp-left-badge[data-style="outline"] { min-width: 20px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent), 0 2px 4px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent); }
 .dcp-backdrop { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: flex-end; justify-content: center; padding: 24px 24px 170px; box-sizing: border-box; background: transparent; }
 .dcp-popover { position: relative; width: min(${DEFAULT_POPOVER_WIDTH}px, calc(100vw - ${POPOVER_VIEWPORT_MARGIN * 2}px)); max-height: min(${MAX_POPOVER_HEIGHT}px, calc(100vh - 200px)); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; border: 1px solid var(--dsw-alias-border-l1); border-radius: 13px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); box-shadow: 0 14px 38px color-mix(in srgb, var(--dsw-alias-label-primary) 17%, transparent); }
 .dcp-resize-edge { position: absolute; z-index: 1; touch-action: none; user-select: none; }
@@ -705,6 +710,15 @@ window.__ModuleLoader__.load({
       h('circle', { cx: 10, cy: 17, r: 2, stroke: 'currentColor', strokeWidth: 1.7 }))
     }
 
+    function BadgeIcon() {
+      return h('svg', { viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
+      h('rect', {
+        x: 4, y: 5, width: 16, height: 14, rx: 3,
+        stroke: 'currentColor', strokeWidth: 1.7,
+      }),
+      h('circle', { cx: 16.5, cy: 7.5, r: 2.5, fill: 'currentColor' }))
+    }
+
     function GearIcon() {
       return h('svg', { viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
       h('circle', { cx: 12, cy: 12, r: 3, stroke: 'currentColor', strokeWidth: 1.7 }),
@@ -778,7 +792,9 @@ window.__ModuleLoader__.load({
             }
           },
         }, h(PrefixGlyph),
-        count > 0 ? h('span', { className: 'dcp-left-badge' }, count > 99 ? '99+' : String(count)) : null))
+        count > 0 && state.badgeStyle !== 'none'
+          ? h('span', { className: 'dcp-left-badge', 'data-style': state.badgeStyle }, count > 999 ? '999+' : String(count))
+          : null))
     }
 
     function UsageOverlay(props) {
@@ -1339,6 +1355,7 @@ window.__ModuleLoader__.load({
         }
       }
       const setMode = mode => { void store.mutate({ type: 'setDisplayMode', mode }, sessionId) }
+      const setBadgeStyle = style => { void store.mutate({ type: 'setBadgeStyle', style }, sessionId) }
       const setPopoverHeight = height => store.mutate({ type: 'setPopoverHeight', height }, sessionId)
       const setPopoverWidth = width => store.mutate({ type: 'setPopoverWidth', width }, sessionId)
       const reorder = ids => {
@@ -1495,7 +1512,24 @@ window.__ModuleLoader__.load({
                     onCommit: setPopoverWidth,
                   })),
                 h('p', { className: 'dcp-mode-hint' },
-                  `仅在下次打开选择弹窗时生效；默认宽度 ${DEFAULT_POPOVER_WIDTH}px、高度 ${DEFAULT_POPOVER_HEIGHT}px。可拖拽顶部调整高度、右侧调整宽度，或拖拽右上角同时调整。`)))),
+                  `仅在下次打开选择弹窗时生效；默认宽度 ${DEFAULT_POPOVER_WIDTH}px、高度 ${DEFAULT_POPOVER_HEIGHT}px。可拖拽顶部调整高度、右侧调整宽度，或拖拽右上角同时调整。`))),
+            h('section', { className: 'dcp-mode-card' },
+              h('div', { className: 'dcp-mode-card-head' },
+                h('span', { className: 'dcp-mode-card-glyph', 'aria-hidden': true }, h(BadgeIcon)),
+                h('h3', { className: 'dcp-mode-card-title' }, '角标风格')),
+              h('div', { className: 'dcp-mode-field' },
+                h('div', { className: 'dcp-mode-field-head' },
+                  h('span', { className: 'dcp-mode-label' }, '角标样式'),
+                  h('div', { className: 'dcp-select-wrap' },
+                    h('select', {
+                      className: 'dcp-select',
+                      'aria-label': '角标样式',
+                      value: state.badgeStyle,
+                      onChange: event => setBadgeStyle(event.target.value),
+                    },
+                    h('option', { value: 'solid' }, '实心白字'),
+                    h('option', { value: 'outline' }, '空心黑字'),
+                    h('option', { value: 'none' }, '无'))))))),
           h('p', { className: 'dcp-foot' }, '改动会自动保存并立即生效，无需重启。'),
           h('p', { className: 'dcp-star' },
             '觉得好用？点开下面的链接，在仓库右上角点 Star 支持一下：',

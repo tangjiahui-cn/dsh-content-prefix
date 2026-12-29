@@ -102,11 +102,16 @@ async function add(host, overrides = {}) {
 test('host starts with an empty library and stores display and popover settings in the global slot', async () => {
   const { host } = createHost()
   assert.deepEqual(host.snapshot('s1'), {
-    presets: [], displayMode: 'collapsed', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
+    presets: [], displayMode: 'collapsed', badgeStyle: 'solid', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
   })
   await host.applyOperation({ type: 'setDisplayMode', mode: 'original' })
   assert.equal(host.snapshot().displayMode, 'original')
   await assert.rejects(host.applyOperation({ type: 'setDisplayMode', mode: 'other' }), { code: 'invalid-request' })
+  await host.applyOperation({ type: 'setBadgeStyle', style: 'outline' })
+  assert.equal(host.snapshot().badgeStyle, 'outline')
+  await host.applyOperation({ type: 'setBadgeStyle', style: 'none' })
+  assert.equal(host.snapshot().badgeStyle, 'none')
+  await assert.rejects(host.applyOperation({ type: 'setBadgeStyle', style: 'other' }), { code: 'invalid-request' })
   await host.applyOperation({ type: 'setPopoverHeight', height: 420 })
   assert.equal(host.snapshot().popoverHeight, 420)
   await host.applyOperation({ type: 'setDisplayMode', mode: 'collapsed' })
@@ -452,7 +457,7 @@ test('state routes read and mutate the Host model', async t => {
   let body = await response.json()
   assert.equal(body.ok, true)
   assert.deepEqual(body.value, {
-    presets: [], displayMode: 'collapsed', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
+    presets: [], displayMode: 'collapsed', badgeStyle: 'solid', popoverHeight: 500, popoverWidth: 338, selectedIds: [],
   })
 
   response = await fetch(`${base}${MUTATE_PATH}?sessionId=s1`, {

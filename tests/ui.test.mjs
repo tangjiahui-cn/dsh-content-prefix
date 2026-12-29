@@ -23,6 +23,7 @@ function createRemote() {
       { id: 'off', label: '已停用', value: '停用内容', scope: 'global', workspaceId: null, enabled: false, order: 2, editorHeight: 76 },
     ],
     displayMode: 'original',
+    badgeStyle: 'solid',
     popoverHeight: 500,
     popoverWidth: 338,
     selection: ['g1'],
@@ -55,6 +56,7 @@ function createRemote() {
           : state.selection.filter(id => !usable.includes(id))
       }
       if (body.type === 'setDisplayMode') state.displayMode = body.mode
+      if (body.type === 'setBadgeStyle') state.badgeStyle = body.style
       if (body.type === 'setPopoverHeight') state.popoverHeight = body.height
       if (body.type === 'setPopoverWidth') state.popoverWidth = body.width
       if (body.type === 'setPopoverSize') {
@@ -223,6 +225,62 @@ test('使用页：入口打开浮层，显示有效选中数，支持切 tab 和
   assert.ok(remote.state.selection.includes('p1'))
   assert.equal(buttonByText(root.findByProps({ role: 'dialog' }), '选中2条').props.disabled, false)
   await act(async () => { renderer.unmount() })
+})
+
+test('使用页：角标支持实心白字、空心黑字和无', async () => {
+  const remote = createRemote()
+  const h = await boot(remote)
+  const props = propsFor(h)
+  let renderer
+  await act(async () => {
+    renderer = TestRenderer.create(React.createElement(h.input, props))
+  })
+  const badge = () => renderer.root.findByProps({ className: 'dcp-left-badge' })
+  assert.equal(badge().props['data-style'], 'solid')
+  assert.equal(textOf(badge().props.children), '1')
+  await act(async () => {
+    await h.inputInject.store.mutate({ type: 'setBadgeStyle', style: 'outline' }, 's1')
+  })
+  assert.equal(badge().props['data-style'], 'outline')
+  await act(async () => {
+    await h.inputInject.store.mutate({ type: 'setBadgeStyle', style: 'none' }, 's1')
+  })
+  assert.equal(renderer.root.findAllByProps({ className: 'dcp-left-badge' }).length, 0)
+  const outlineStart = clientSource.indexOf('.dcp-left-badge[data-style="outline"] {')
+  const outlineRule = clientSource.slice(outlineStart, clientSource.indexOf('}', outlineStart) + 1)
+  assert.ok(outlineRule.includes('min-width: 20px;'))
+  assert.ok(outlineRule.includes('background: var(--dsw-alias-bg-layer-1);'))
+  assert.ok(outlineRule.includes('color: var(--dsw-alias-label-primary);'))
+  assert.ok(outlineRule.includes('box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent), 0 2px 4px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent);'))
+  assert.ok(!outlineRule.includes('inset'))
+  await act(async () => { renderer.unmount() })
+})
+
+test('使用页：角标在选中 999 时显示 999，超过 999 显示 999+', async () => {
+  const renderText = async count => {
+    const remote = createRemote()
+    remote.state.presets = Array.from({ length: count }, (_, index) => ({
+      id: `g-${index}`,
+      label: `全局${index}`,
+      value: '内容',
+      scope: 'global',
+      workspaceId: null,
+      enabled: true,
+      order: index,
+      editorHeight: 76,
+    }))
+    remote.state.selection = remote.state.presets.map(preset => preset.id)
+    const h = await boot(remote)
+    let renderer
+    await act(async () => {
+      renderer = TestRenderer.create(React.createElement(h.input, propsFor(h)))
+    })
+    const value = textOf(renderer.root.findByProps({ className: 'dcp-left-badge' }).props.children)
+    await act(async () => { renderer.unmount() })
+    return value
+  }
+  assert.equal(await renderText(999), '999')
+  assert.equal(await renderText(1000), '999+')
 })
 
 test('使用页：底部全选框展示半选状态并支持全选与取消全选', async () => {
@@ -845,7 +903,7 @@ test('设置页：顶部标签、预置列表与显示交互分区正确渲染',
   assert.ok(textOf(renderer.toJSON()).includes('改动会自动保存并立即生效，无需重启。'))
   assert.ok(textOf(renderer.toJSON()).includes('点个 star'))
   const modeCards = root.findAllByProps({ className: 'dcp-mode-card' })
-  assert.equal(modeCards.length, 2)
+  assert.equal(modeCards.length, 3)
   const modeCard = modeCards.find(card => textOf(card.props.children).includes('显示风格'))
   assert.ok(textOf(modeCard.props.children).includes('显示风格'))
   assert.ok(textOf(modeCard.props.children).includes('显示模式'))
@@ -889,6 +947,18 @@ test('设置页：顶部标签、预置列表与显示交互分区正确渲染',
     await new Promise(resolve => setTimeout(resolve, 0))
   })
   assert.equal(remote.state.popoverWidth, 460)
+  const badgeCard = modeCards.find(card => textOf(card.props.children).includes('角标风格'))
+  assert.ok(textOf(badgeCard.props.children).includes('角标样式'))
+  const badgeSelect = badgeCard.findByType('select')
+  assert.equal(badgeSelect.props['aria-label'], '角标样式')
+  assert.equal(badgeSelect.props.value, 'solid')
+  assert.deepEqual(badgeSelect.findAllByType('option').map(option => textOf(option.props.children)), ['实心白字', '空心黑字', '无'])
+  await act(async () => { badgeSelect.props.onChange({ target: { value: 'outline' } }) })
+  assert.equal(remote.state.badgeStyle, 'outline')
+  await act(async () => { badgeSelect.props.onChange({ target: { value: 'none' } }) })
+  assert.equal(remote.state.badgeStyle, 'none')
+  await act(async () => { badgeSelect.props.onChange({ target: { value: 'solid' } }) })
+  assert.equal(remote.state.badgeStyle, 'solid')
   await act(async () => { buttonByText(root, '对话前缀').props.onClick() })
   assert.equal(buttonByText(root, '对话前缀').props['aria-selected'], true)
   assert.equal(root.findAll(node => node.props && node.props['data-preset-id']).length, 3)
